@@ -16,11 +16,11 @@ import {
 } from 'lucide-react';
 import './styles/app.css';
 
-const DEFAULT_THEME: ThemeConfig = PRESET_THEMES['كحلي المستثمر'];
+const DEFAULT_THEME: ThemeConfig = PRESET_THEMES['Al-Tajer Digital'];
 
 const INITIAL_SLIDE: SlideData = {
   id: '1',
-  backgroundImage: 'https://images.unsplash.com/photo-1590402444811-bfee29d17d82?auto=format&fit=crop&w=1080&h=1620',
+  backgroundImage: '',
   speakerImage: 'https://i.ibb.co/L9Y00C4/speaker-placeholder.png',
   logoImage: undefined,
   speakerName: 'المهندس عبد الرحمن الفضلي',

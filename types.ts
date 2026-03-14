@@ -49,6 +49,13 @@ export const ICON_MAP: Record<string, string> = {
 };
 
 export const PRESET_THEMES: Record<string, ThemeConfig> = {
+  'Al-Tajer Digital': {
+    primary: '#0F172A',
+    secondary: '#2563EB',
+    background: '#FFFFFF',
+    text: '#4B5563',
+    accent: '#2563EB'
+  },
   'كحلي المستثمر': {
     primary: '#0B1118',
     secondary: '#00E5FF',
