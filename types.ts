@@ -40,12 +40,12 @@ export enum IconType {
 }
 
 export const ICON_MAP: Record<string, string> = {
-  TRADE: '🤝',
-  PARTNERSHIP: '🔗',
-  GROWTH: '📈',
-  AGRICULTURE: '🌱',
-  INVESTMENT: '💰',
-  STRATEGY: '⚙️'
+  TRADE: 'Handshake',
+  PARTNERSHIP: 'Link',
+  GROWTH: 'TrendingUp',
+  AGRICULTURE: 'Leaf',
+  INVESTMENT: 'DollarSign',
+  STRATEGY: 'Settings'
 };
 
 export const PRESET_THEMES: Record<string, ThemeConfig> = {

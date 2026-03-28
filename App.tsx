@@ -7,7 +7,7 @@ import LogoSelector from './components/LogoSelector';
 import CustomizationTab from './components/CustomizationTab';
 import ThemesTab from './components/ThemesTab';
 import { generateSlideContent } from './services/geminiService';
-import { toBlob } from 'html-to-image';
+import { toBlob, toPng } from 'html-to-image';
 import download from 'downloadjs';
 import {
   Plus, Download, Sparkles, ChevronRight, ChevronLeft,
@@ -73,30 +73,6 @@ const App: React.FC = () => {
     }
   };
 
-  /**
-   * تحويل الروابط إلى Base64 لضمان نظافة الـ Canvas وتجنب أخطاء Tainted Canvas
-   */
-  const convertUrlToBase64 = async (url: string): Promise<string> => {
-    if (!url || url.startsWith('data:')) return url;
-    try {
-      const response = await fetch(url, { 
-        mode: 'cors',
-        credentials: 'omit'
-      });
-      if (!response.ok) throw new Error(`Fetch status: ${response.status}`);
-      const blob = await response.blob();
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.onerror = () => reject(new Error("FileReader error"));
-        reader.readAsDataURL(blob);
-      });
-    } catch (e) {
-      console.warn("CORS fetch failed, using fallback:", url);
-      return url; 
-    }
-  };
-
   const handleDownload = async () => {
     const node = document.getElementById('infographic-slide');
     if (!node) {
@@ -108,28 +84,15 @@ const App: React.FC = () => {
     setDownloadError(null);
 
     try {
-      // 1. الانتظار حتى تحميل جميع الخطوط لضمان دقة النص العربي
+      // 1. الانتظار حتى تحميل الخطوط
       await document.fonts.ready;
       
-      // 2. تحويل الصور يدوياً لضمان التوافق الكامل
-      const images = Array.from(node.querySelectorAll('img'));
-      const originalSrcs = new Map<HTMLImageElement, string>();
+      // 2. انتظار صغير لضمان اكتمال رندر المتصفح
+      await new Promise(resolve => setTimeout(resolve, 500));
 
-      for (const img of images) {
-        if (img.src && !img.src.startsWith('data:')) {
-          originalSrcs.set(img, img.src);
-          const b64 = await convertUrlToBase64(img.src);
-          if (b64.startsWith('data:')) {
-            img.src = b64;
-          }
-        }
-      }
-
-      // 3. انتظار قصير للتأكد من استقرار الـ DOM
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      // 4. تصدير الصورة كـ PNG باستخدام Blob لضمان الجودة العالية والاستقرار
-      const blob = await toBlob(node, {
+      // 3. التصدير المباشر باستخدام مكتبة html-to-image
+      // سنستخدم toPng بدلاً من toBlob لزيادة التوافق في التحميل المباشر
+      const dataUrl = await toPng(node, {
         pixelRatio: 2,
         cacheBust: true,
         backgroundColor: currentSlide.theme.background,
@@ -137,39 +100,29 @@ const App: React.FC = () => {
         height: 1620,
         style: {
           transform: 'none',
-          borderRadius: '0'
+          borderRadius: '0',
+          margin: '0',
+          padding: '0'
         }
       });
       
-      if (!blob) throw new Error("فشل توليد بيانات الصورة.");
-
-      // استعادة الروابط الأصلية
-      originalSrcs.forEach((src, img) => {
-        img.src = src;
-      });
+      if (!dataUrl) throw new Error("فشل توليد بيانات الصورة.");
 
       const safeTitle = currentSlide.mainTitle.replace(/[^\u0600-\u06FF\s]/g, '').trim().slice(0, 20) || 'Design';
-      download(blob, `SuraBuilder-${safeTitle}.png`, 'image/png');
+      const fileName = `SuraBuilder-${safeTitle}.png`;
+
+      // 4. آلية التحميل الأكثر استقراراً (رابط مخفي)
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
       
     } catch (error: any) {
       console.error('Export error details:', error);
-      
-      let msg = "حدث خطأ غير متوقع أثناء الحفظ.";
-      if (error instanceof Error) {
-        msg = error.message;
-      } else if (typeof error === 'string') {
-        msg = error;
-      } else if (error && typeof error === 'object') {
-        // فك تشفير الكائن الغامض [object Object]
-        try {
-          msg = error.message || JSON.stringify(error);
-        } catch (e) {
-          msg = "خطأ في معالجة الموارد (CORS أو الذاكرة).";
-        }
-      }
-
-      setDownloadError(msg);
-      setTimeout(() => setDownloadError(null), 10000);
+      setDownloadError("حدث خطأ أثناء تحميل الصورة. جرب استخدام متصفح Chrome أو رفع الصور يدوياً.");
+      setTimeout(() => setDownloadError(null), 8000);
     } finally {
       setIsDownloading(false);
     }

@@ -1,6 +1,7 @@
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { SlideData, ICON_MAP } from '../types';
+import * as LucideIcons from 'lucide-react';
 import '../styles/app.css';
 
 interface SlideCanvasProps {
@@ -28,7 +29,14 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({ data }) => {
     }
   };
 
-  // Tag colors for variety - Mint, Purple, Orange
+  // Rendering dynamic lucide icons
+  const renderIcon = (iconName: string) => {
+    const IconComponent = (LucideIcons as any)[iconName];
+    if (IconComponent) return <IconComponent size={32} />;
+    return <LucideIcons.MapPin size={32} />;
+  };
+
+  // Tag colors for variety
   const tagColors = [
     { bg: '#D1FAE5', text: '#065F46' }, // Mint Green
     { bg: '#E9D5FF', text: '#5B21B6' }, // Soft Purple
@@ -43,14 +51,14 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({ data }) => {
       id="infographic-slide"
       className="slide-root slide-root-modern"
       style={{
-        fontFamily: "'Cairo', 'Tajawal', 'Almarai', sans-serif",
+        fontFamily: "'IBM Plex Sans Arabic', sans-serif",
         backgroundColor: theme.background
       }}
     >
       {/* Inject Custom CSS Scope */}
       <style dangerouslySetInnerHTML={{ __html: data.customCss || '' }} />
 
-      {/* Subtle Background Gradient */}
+      {/* Subtle Background Decor */}
       <div className="slide-modern-bg-gradient"></div>
 
       {/* Custom Logo Container */}
@@ -71,16 +79,12 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({ data }) => {
         {/* Header Section */}
         <div className="slide-modern-header">
           <div className="slide-modern-brand">
-            <span className="slide-modern-brand-label" style={{ color: theme.secondary }}>
-              التاجر الرقمي
-            </span>
             <h1 className="slide-modern-main-title" style={{ color: theme.primary }}>
               {data.mainTitle}
             </h1>
           </div>
           <div
             className="slide-modern-highlight-box"
-            style={{ backgroundColor: `${theme.secondary}10`, borderColor: `${theme.secondary}30` }}
           >
             <p className="slide-modern-highlight-text" style={{ color: theme.text }}>
               {data.highlightText}
@@ -97,15 +101,17 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({ data }) => {
                 <div className="slide-point-modern-content">
                   <div
                     className="slide-point-modern-tag"
-                    style={{ backgroundColor: tagColor.bg, color: tagColor.text }}
+                    style={{ backgroundColor: tagColor.bg }}
                   >
-                    <span className="slide-point-modern-tag-text">{point.text}</span>
+                    <span className="slide-point-modern-tag-text" style={{ color: tagColor.text }}>{point.text}</span>
                   </div>
                   <div
                     className="slide-point-modern-icon-wrapper"
-                    style={{ backgroundColor: `${theme.secondary}15` }}
+                    style={{ color: theme.secondary }}
                   >
-                    <span className="slide-point-modern-icon">{ICON_MAP[point.icon] || '📍'}</span>
+                    <span className="slide-point-modern-icon">
+                        {renderIcon(ICON_MAP[point.icon])}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -130,20 +136,19 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({ data }) => {
                   {data.speakerTitle}
                 </p>
               </div>
-              <div className="slide-event-badge-modern">
+              <div className="slide-event-badge-modern" style={{ backgroundColor: theme.primary }}>
                 <span className="slide-event-title">{data.eventTitle}</span>
                 <span className="slide-event-date">{data.eventDate}</span>
               </div>
             </div>
           </div>
 
-          {/* Speaker Image with Modern Frame */}
+          {/* Speaker Image with Circular Frame */}
           <div className="slide-speaker-photo-wrapper-modern">
             <div
               className="slide-speaker-photo-frame-modern"
               style={{ 
-                background: `linear-gradient(135deg, ${theme.secondary}20, ${theme.secondary}05)`,
-                borderColor: `${theme.secondary}40`
+                borderColor: theme.secondary
               }}
             >
               <img
@@ -160,19 +165,16 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({ data }) => {
       {/* Modern Footer */}
       <div
         className="slide-footer-modern"
-        style={{
-          background: `linear-gradient(90deg, ${theme.primary}, ${theme.secondary})`,
-        }}
       >
         <div className="slide-footer-modern-inner">
           <div className="slide-footer-modern-right">
-            <span className="slide-footer-platform-modern" style={{ color: '#FFFFFF' }}>
+            <span className="slide-footer-platform-modern" style={{ color: theme.primary }}>
               منصة التاجر الرقمية
             </span>
           </div>
           <div className="slide-footer-modern-left">
-            <span className="slide-footer-website-modern" style={{ color: '#FFFFFF' }}>
-              al-tajer.digital
+            <span className="slide-footer-website-modern" style={{ color: theme.secondary }}>
+              dtajer
             </span>
           </div>
         </div>
